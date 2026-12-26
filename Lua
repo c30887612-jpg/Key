@@ -1,0 +1,262 @@
+local P,R,U,L=game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService"),game:GetService("Lighting")
+local lp=P.LocalPlayer
+local pg=lp:FindFirstChildOfClass("PlayerGui")or lp:WaitForChild("PlayerGui",10)
+if not pg then return end
+if pg:FindFirstChild("BlackHubUI")then pcall(function()pg.BlackHubUI:Destroy()end)end
+
+local KEY_VALID="Black hub"
+local DC_LINK="https://discord.gg/tpF4AuP9V"
+local st={ws=16,we=false,jp=50,je=false,ij=false,fs=50,fe=false,esp=false,lg=false,busy=false,fp=false,tg=nil,kt=false}
+local function cr(o,r)pcall(function()local c=Instance.new("UICorner")c.CornerRadius=UDim.new(0,r)c.Parent=o end)end
+local function sk(o,col,th)pcall(function()local s=Instance.new("UIStroke")s.Color=col s.Thickness=th or 1.2 s.Parent=o end)end
+local function mk(cls,sz,ps,bg,tx,par,zi)
+	local o=Instance.new(cls)o.Size=sz o.Position=ps o.BackgroundColor3=bg o.BorderSizePixel=0
+	if tx then o.Text=tx o.TextColor3=Color3.fromRGB(160,220,255)o.Font=Enum.Font.GothamBold o.TextSize=10 end
+	if zi then o.ZIndex=zi end o.Parent=par return o
+end
+
+local sg=Instance.new("ScreenGui")sg.Name="BlackHubUI"sg.ResetOnSpawn=false sg.DisplayOrder=999 sg.Parent=pg
+local note=mk("TextLabel",UDim2.new(0,230,0,26),UDim2.new(0.5,-115,0,10),Color3.fromRGB(10,25,55),"",sg,60)
+note.Visible=false cr(note,8)sk(note,Color3.fromRGB(0,175,255),1.2)
+local function showNote(msg)note.Text=msg note.Visible=true task.delay(2,function()if note and note.Parent then note.Visible=false end end)end
+
+-- หน้าใส่คีย์
+local kf=mk("Frame",UDim2.new(0,290,0,158),UDim2.new(0.5,-145,0.5,-79),Color3.fromRGB(8,12,22),nil,sg,40)
+kf.Active=true kf.Draggable=true cr(kf,12)sk(kf,Color3.fromRGB(0,175,255),1.6)
+local kTop=mk("Frame",UDim2.new(1,0,0,30),UDim2.new(0,0,0,0),Color3.fromRGB(12,22,44),nil,kf,41)cr(kTop,12)
+local kTtl=mk("TextLabel",UDim2.new(1,-42,1,0),UDim2.new(0,10,0,0),Color3.fromRGB(12,22,44),"⚡ BLACK HUB KEY",kTop,42)
+kTtl.BackgroundTransparency=1 kTtl.TextXAlignment=Enum.TextXAlignment.Left kTtl.TextSize=13 kTtl.TextColor3=Color3.fromRGB(85,210,255)
+local kCls=mk("TextButton",UDim2.new(0,22,0,20),UDim2.new(1,-27,0.5,-10),Color3.fromRGB(45,18,32),"X",kTop,42)
+kCls.TextColor3=Color3.fromRGB(255,120,140)cr(kCls,6)
+kCls.MouseButton1Click:Connect(function()sg:Destroy()end)
+
+local kLbl=mk("TextLabel",UDim2.new(1,-20,0,20),UDim2.new(0,10,0,38),Color3.fromRGB(8,12,22),"กรอกคีย์เพื่อใช้งาน Black Hub",kf,41)
+kLbl.BackgroundTransparency=1 kLbl.TextXAlignment=Enum.TextXAlignment.Left kLbl.TextSize=11
+local kBox=mk("TextBox",UDim2.new(1,-20,0,32),UDim2.new(0,10,0,62),Color3.fromRGB(14,22,40),"",kf,41)
+kBox.PlaceholderText="พิมพ์คีย์ที่นี่..." kBox.PlaceholderColor3=Color3.fromRGB(90,135,175)
+kBox.ClearTextOnFocus=false kBox.TextSize=12 cr(kBox,8)sk(kBox,Color3.fromRGB(0,145,235),1)
+local kSub=mk("TextButton",UDim2.new(1,-20,0,32),UDim2.new(0,10,0,101),Color3.fromRGB(0,130,235),"ยืนยันคีย์",kf,41)
+kSub.TextColor3=Color3.fromRGB(255,255,255)kSub.TextSize=12 cr(kSub,8)
+local kErr=mk("TextLabel",UDim2.new(1,-20,0,18),UDim2.new(0,10,0,136),Color3.fromRGB(8,12,22),"",kf,41)
+kErr.BackgroundTransparency=1 kErr.TextColor3=Color3.fromRGB(255,110,130)kErr.TextSize=10
+
+-- UI หลัก (ซ่อนไว้จนกว่าจะใส่คีย์ถูก)
+local openBtn=mk("TextButton",UDim2.new(0,52,0,52),UDim2.new(0,12,0.5,-26),Color3.fromRGB(9,14,26),"⚡\nBH",sg,20)
+openBtn.TextSize=13 openBtn.TextColor3=Color3.fromRGB(85,210,255)
+openBtn.Active=true openBtn.Draggable=true openBtn.Visible=false cr(openBtn,14)sk(openBtn,Color3.fromRGB(0,175,255),1.5)
+
+local mf=mk("Frame",UDim2.new(0,390,0,255),UDim2.new(0.5,-195,0.5,-127),Color3.fromRGB(8,12,22),nil,sg,10)
+mf.Active=true mf.Draggable=true mf.Visible=false cr(mf,12)sk(mf,Color3.fromRGB(0,175,255),1.5)
+local b1=mk("Frame",UDim2.new(0,95,0,2),UDim2.new(0,8,0,46),Color3.fromRGB(0,175,255),nil,mf,11)b1.Rotation=25 b1.BackgroundTransparency=0.6
+local b2=mk("Frame",UDim2.new(0,95,0,2),UDim2.new(1,-103,0,46),Color3.fromRGB(70,215,255),nil,mf,11)b2.Rotation=-25 b2.BackgroundTransparency=0.6
+
+local top=mk("Frame",UDim2.new(1,0,0,30),UDim2.new(0,0,0,0),Color3.fromRGB(12,22,44),nil,mf,12)cr(top,12)
+local ttl=mk("TextLabel",UDim2.new(1,-70,1,0),UDim2.new(0,10,0,0),Color3.fromRGB(12,22,44),"⚡ BLACK HUB",top,13)
+ttl.BackgroundTransparency=1 ttl.TextXAlignment=Enum.TextXAlignment.Left ttl.TextSize=13 ttl.TextColor3=Color3.fromRGB(85,210,255)
+
+local minBtn=mk("TextButton",UDim2.new(0,22,0,20),UDim2.new(1,-52,0.5,-10),Color3.fromRGB(20,38,72),"—",top,13)cr(minBtn,6)
+local clsBtn=mk("TextButton",UDim2.new(0,22,0,20),UDim2.new(1,-27,0.5,-10),Color3.fromRGB(45,18,32),"X",top,13)
+clsBtn.TextColor3=Color3.fromRGB(255,120,140)cr(clsBtn,6)
+
+local unlocked=false
+local function toggleWin(show)
+	if not unlocked then return end
+	if show==nil then show=not mf.Visible end
+	mf.Visible=show
+	openBtn.BackgroundColor3=show and Color3.fromRGB(9,14,26)or Color3.fromRGB(0,65,130)
+end
+minBtn.MouseButton1Click:Connect(function()toggleWin(false)end)
+openBtn.MouseButton1Click:Connect(function()toggleWin()end)
+clsBtn.MouseButton1Click:Connect(function()sg:Destroy()end)
+U.InputBegan:Connect(function(inp,gp)if not gp and inp.KeyCode==Enum.KeyCode.RightShift then toggleWin()end end)
+
+local side=mk("Frame",UDim2.new(0,100,1,-36),UDim2.new(0,4,0,33),Color3.fromRGB(11,17,31),nil,mf,12)cr(side,8)
+local t1=mk("TextButton",UDim2.new(1,-6,0,30),UDim2.new(0,3,0,3),Color3.fromRGB(0,120,220),"ระบบช่วยเล่น",side,13)cr(t1,6)
+local t2=mk("TextButton",UDim2.new(1,-6,0,30),UDim2.new(0,3,0,36),Color3.fromRGB(16,25,45),"ฟังชั่นแกล้งคน",side,13)cr(t2,6)
+local t3=mk("TextButton",UDim2.new(1,-6,0,30),UDim2.new(0,3,1,-33),Color3.fromRGB(16,25,45),"ดิสคอร์ด",side,13)cr(t3,6)
+
+local area=mk("Frame",UDim2.new(1,-112,1,-36),UDim2.new(0,108,0,33),Color3.fromRGB(11,17,31),nil,mf,12)cr(area,8)
+local p1=Instance.new("ScrollingFrame")p1.Size=UDim2.new(1,-6,1,-6)p1.Position=UDim2.new(0,3,0,3)p1.BackgroundTransparency=1 p1.ScrollBarThickness=3 p1.CanvasSize=UDim2.new(0,0,0,492)p1.ZIndex=13 p1.Parent=area
+local p2=Instance.new("ScrollingFrame")p2.Size=UDim2.new(1,-6,1,-6)p2.Position=UDim2.new(0,3,0,3)p2.BackgroundTransparency=1 p2.ScrollBarThickness=3 p2.CanvasSize=UDim2.new(0,0,0,225)p2.Visible=false p2.ZIndex=13 p2.Parent=area
+local p3=Instance.new("Frame")p3.Size=UDim2.new(1,-6,1,-6)p3.Position=UDim2.new(0,3,0,3)p3.BackgroundTransparency=1 p3.Visible=false p3.ZIndex=13 p3.Parent=area
+
+local function sw(tab)
+	p1.Visible=(tab==1) p2.Visible=(tab==2) p3.Visible=(tab==3)
+	t1.BackgroundColor3=(tab==1)and Color3.fromRGB(0,120,220)or Color3.fromRGB(16,25,45)
+	t2.BackgroundColor3=(tab==2)and Color3.fromRGB(0,120,220)or Color3.fromRGB(16,25,45)
+	t3.BackgroundColor3=(tab==3)and Color3.fromRGB(0,120,220)or Color3.fromRGB(16,25,45)
+end
+t1.MouseButton1Click:Connect(function()sw(1)end)
+t2.MouseButton1Click:Connect(function()sw(2)end)
+t3.MouseButton1Click:Connect(function()sw(3)end)
+
+local function valRow(y,title,mn,mx,df,lbl,fnT,fnV)
+	local r=mk("Frame",UDim2.new(1,-4,0,66),UDim2.new(0,2,0,y),Color3.fromRGB(15,24,44),nil,p1,14)cr(r,8)
+	local l=mk("TextLabel",UDim2.new(1,-8,0,18),UDim2.new(0,5,0,2),Color3.fromRGB(15,24,44),title.." ("..mn.."-"..mx..")",r,15)l.BackgroundTransparency=1 l.TextXAlignment=Enum.TextXAlignment.Left
+	local bx=mk("TextBox",UDim2.new(0,68,0,22),UDim2.new(0,5,0,22),Color3.fromRGB(9,14,26),tostring(df),r,15)bx.ClearTextOnFocus=false cr(bx,6)
+	local bt=mk("TextButton",UDim2.new(0,130,0,22),UDim2.new(0,78,0,22),Color3.fromRGB(24,34,56),lbl..": ปิด",r,15)cr(bt,6)
+	local on,v=false,df
+	local function cl()v=math.clamp(tonumber(bx.Text)or v,mn,mx)bx.Text=tostring(v)if fnV then fnV(v)end end
+	bx.FocusLost:Connect(cl)
+	bt.MouseButton1Click:Connect(function()cl()on=not on bt.BackgroundColor3=on and Color3.fromRGB(0,150,255)or Color3.fromRGB(24,34,56)bt.Text=lbl..(on and": เปิด"or": ปิด")fnT(on,v)end)
+end
+
+local function togRow(y,title,lbl,fn)
+	local r=mk("Frame",UDim2.new(1,-4,0,52),UDim2.new(0,2,0,y),Color3.fromRGB(15,24,44),nil,p1,14)cr(r,8)
+	local l=mk("TextLabel",UDim2.new(1,-8,0,18),UDim2.new(0,5,0,2),Color3.fromRGB(15,24,44),title,r,15)l.BackgroundTransparency=1 l.TextXAlignment=Enum.TextXAlignment.Left
+	local bt=mk("TextButton",UDim2.new(1,-10,0,24),UDim2.new(0,5,0,22),Color3.fromRGB(24,34,56),lbl..": ปิด",r,15)cr(bt,6)
+	local on=false
+	bt.MouseButton1Click:Connect(function()if st.busy then return end on=not on bt.BackgroundColor3=on and Color3.fromRGB(0,150,255)or Color3.fromRGB(24,34,56)bt.Text=lbl..(on and": เปิด"or": ปิด")fn(on,bt)end)
+end
+
+local bv,bg
+local function stopFly()
+	if bv then pcall(function()bv:Destroy()end)bv=nil end
+	if bg then pcall(function()bg:Destroy()end)bg=nil end
+	local h=lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
+	if h then pcall(function()h.PlatformStand=false end)end
+end
+local function startFly()
+	stopFly()
+	local c=lp.Character
+	local rt=c and c:FindFirstChild("HumanoidRootPart")
+	local h=c and c:FindFirstChildOfClass("Humanoid")
+	if not rt or not h then return end
+	pcall(function()h.PlatformStand=true end)
+	bv=Instance.new("BodyVelocity")bv.MaxForce=Vector3.new(1e5,1e5,1e5)bv.Velocity=Vector3.zero bv.Parent=rt
+	bg=Instance.new("BodyGyro")bg.MaxTorque=Vector3.new(1e5,1e5,1e5)bg.P=1e4 bg.CFrame=workspace.CurrentCamera and workspace.CurrentCamera.CFrame or CFrame.new() bg.Parent=rt
+end
+
+valRow(3,"1. วิ่งเร็ว",5,5000,16,"วิ่งเร็ว",function(o,v)st.we=o st.ws=v end,function(v)st.ws=v end)
+valRow(72,"2. กระโดดสูง",5,500,50,"กระโดดสูง",function(o,v)st.je=o st.jp=v end,function(v)st.jp=v end)
+togRow(141,"3. กระโดดไม่จำกัด","กระโดดไม่จำกัด",function(o)st.ij=o end)
+valRow(196,"4. บินได้",1,200,50,"บิน",function(o,v)st.fe=o st.fs=v if o then startFly()else stopFly()end end,function(v)st.fs=v end)
+
+local tr=mk("Frame",UDim2.new(1,-4,0,52),UDim2.new(0,2,0,265),Color3.fromRGB(15,24,44),nil,p1,14)cr(tr,8)
+local tl=mk("TextLabel",UDim2.new(1,-8,0,18),UDim2.new(0,5,0,2),Color3.fromRGB(15,24,44),"5. วาป (เสกไอเทมแล้วแตะจุดที่จะวาป)",tr,15)tl.BackgroundTransparency=1 tl.TextXAlignment=Enum.TextXAlignment.Left
+local tb=mk("TextButton",UDim2.new(1,-10,0,24),UDim2.new(0,5,0,22),Color3.fromRGB(0,130,235),"เสกไอเทมวาป",tr,15)cr(tb,6)
+tb.MouseButton1Click:Connect(function()
+	local bp=lp:FindFirstChildOfClass("Backpack")if not bp or bp:FindFirstChild("⚡ สายฟ้าวาป")then return end
+	local t=Instance.new("Tool")t.Name="⚡ สายฟ้าวาป"t.RequiresHandle=false
+	t.Activated:Connect(function()
+		local c=lp.Character local rt=c and c:FindFirstChild("HumanoidRootPart")local cam=workspace.CurrentCamera if not rt or not cam then return end
+		local p=U:GetMouseLocation()local ray=cam:ViewportPointToRay(p.X,p.Y)
+		local pr=RaycastParams.new()pr.FilterDescendantsInstances={c}pr.FilterType=Enum.RaycastFilterType.Exclude
+		local res=workspace:Raycast(ray.Origin,ray.Direction*1000,pr)
+		pcall(function()rt.CFrame=CFrame.new(res and(res.Position+Vector3.new(0,3.5,0))or(ray.Origin+ray.Direction*60))end)
+	end)t.Parent=bp
+end)
+
+local function espUp()
+	for _,plr in ipairs(P:GetPlayers())do
+		if plr~=lp and plr.Character then
+			local h=plr.Character:FindFirstChild("BHE")
+			if st.esp and not h then
+				pcall(function()h=Instance.new("Highlight")h.Name="BHE"h.FillColor=Color3.fromRGB(0,165,255)h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop h.Parent=plr.Character end)
+			elseif not st.esp and h then pcall(function()h:Destroy()end)end
+		end
+	end
+end
+togRow(320,"6. มองทะลุผู้เล่น","มองทะลุ",function(o)st.esp=o espUp()end)
+
+local oldSh=false pcall(function()oldSh=L.GlobalShadows end)
+local savedP,savedE={},{}
+togRow(375,"7. ลดกราฟิกเพิ่ม FPS","ลดกราฟิกเพิ่ม FPS",function(o,bt)
+	st.lg=o bt.Text="ลดกราฟิกเพิ่ม FPS"..(o and": เปิด"or": ปิด")
+	showNote(o and"⚡ เปิดลดกราฟิกเพิ่ม FPS แล้ว!"or"⚡ คืนค่ากราฟิกปกติแล้ว")
+	if o then
+		pcall(function()L.GlobalShadows=false L.FogEnd=9e9 end)
+		for _,x in ipairs(L:GetChildren())do if x:IsA("PostEffect")and savedE[x]==nil then savedE[x]=x.Enabled pcall(function()x.Enabled=false end)end end
+		for _,x in ipairs(workspace:GetDescendants())do
+			if x:IsA("BasePart")and not savedP[x]then savedP[x]={x.Material,x.CastShadow,x.Reflectance}pcall(function()x.Material=Enum.Material.SmoothPlastic x.CastShadow=false x.Reflectance=0 end)
+			elseif (x:IsA("ParticleEmitter")or x:IsA("Trail")or x:IsA("Fire")or x:IsA("Smoke")or x:IsA("Sparkles"))and savedE[x]==nil then savedE[x]=x.Enabled pcall(function()x.Enabled=false end)end
+		end
+	else
+		pcall(function()L.GlobalShadows=oldSh end)
+		for x,d in pairs(savedP)do if x and x.Parent then pcall(function()x.Material=d[1]x.CastShadow=d[2]x.Reflectance=d[3]end)end end
+		table.clear(savedP)
+		for x,v in pairs(savedE)do if x and x.Parent then pcall(function()x.Enabled=v end)end end
+		table.clear(savedE)
+	end
+end)
+
+local savedPr={}
+local function applyFastPrompt(on)
+	if on then
+		for _,x in ipairs(workspace:GetDescendants())do if x:IsA("ProximityPrompt")then if savedPr[x]==nil then savedPr[x]=x.HoldDuration end pcall(function()x.HoldDuration=0.01 end)end end
+	else
+		for x,d in pairs(savedPr)do if x and x.Parent then pcall(function()x.HoldDuration=d end)end end
+		table.clear(savedPr)
+	end
+end
+workspace.DescendantAdded:Connect(function(x)if st.fp and x:IsA("ProximityPrompt")then if savedPr[x]==nil then savedPr[x]=x.HoldDuration end pcall(function()x.HoldDuration=0.01 end)end end)
+togRow(432,"8. หยิบของไว 0.01 วินาที","หยิบของไว",function(o)st.fp=o applyFastPrompt(o)end)
+
+local kl=mk("TextLabel",UDim2.new(1,-6,0,18),UDim2.new(0,3,0,2),Color3.fromRGB(11,17,31),"1. เตะคนออกนอกแมพ (เลือกผู้เล่น 1-8)",p2,14)kl.BackgroundTransparency=1 kl.TextXAlignment=Enum.TextXAlignment.Left
+local sl={}
+for i=1,8 do local b=mk("TextButton",UDim2.new(0.5,-5,0,26),UDim2.new(((i-1)%2)*0.5,2,0,22+math.floor((i-1)/2)*30),Color3.fromRGB(16,25,45),i..". -",p2,14)cr(b,6)sl[i]=b end
+local function refSl()
+	local ot={}for _,x in ipairs(P:GetPlayers())do if x~=lp then table.insert(ot,x)end end
+	for i=1,8 do local x=ot[i]sl[i].Text=x and(i..". "..x.Name)or(i..". ว่าง")sl[i].BackgroundColor3=(x and st.tg==x)and Color3.fromRGB(0,120,220)or Color3.fromRGB(16,25,45)end
+end
+for i=1,8 do sl[i].MouseButton1Click:Connect(function()local ot={}for _,x in ipairs(P:GetPlayers())do if x~=lp then table.insert(ot,x)end end if ot[i]then st.tg=ot[i]refSl()end end)end
+P.PlayerAdded:Connect(refSl)P.PlayerRemoving:Connect(function(x)if st.tg==x then st.tg=nil end refSl()end)refSl()
+
+local kb=mk("TextButton",UDim2.new(1,-6,0,28),UDim2.new(0,3,0,144),Color3.fromRGB(24,34,56),"เตะผู้เล่น: ปิด",p2,14)cr(kb,6)
+local kn=mk("TextLabel",UDim2.new(1,-6,0,28),UDim2.new(0,3,0,176),Color3.fromRGB(11,17,31),"หมายเหตุ: ฝั่ง Client เตะคนอื่นไม่ได้โดยตรงเว้นแต่แมพมี Remote ช่องโหว่",p2,14)kn.BackgroundTransparency=1 kn.TextWrapped=true
+kb.MouseButton1Click:Connect(function()
+	st.kt=not st.kt kb.BackgroundColor3=st.kt and Color3.fromRGB(0,150,255)or Color3.fromRGB(24,34,56)
+	kb.Text="เตะผู้เล่น"..(st.kt and": เปิด"or": ปิด")
+	kn.Text=st.kt and(st.tg and("เป้าหมาย: "..st.tg.Name.." (ติดสิทธิ์ Client)")or"เลือกผู้เล่น 1-8 ก่อน")or"หมายเหตุ: ฝั่ง Client เตะคนอื่นไม่ได้โดยตรงเว้นแต่แมพมี Remote ช่องโหว่"
+end)
+
+local dcCard=mk("Frame",UDim2.new(1,-4,0,136),UDim2.new(0,2,0,4),Color3.fromRGB(15,24,44),nil,p3,14)cr(dcCard,8)sk(dcCard,Color3.fromRGB(0,145,235),1)
+local dcTitle=mk("TextLabel",UDim2.new(1,-12,0,22),UDim2.new(0,6,0,4),Color3.fromRGB(15,24,44),"ดิสคอร์ด Black Hub",dcCard,15)dcTitle.BackgroundTransparency=1 dcTitle.TextXAlignment=Enum.TextXAlignment.Left dcTitle.TextSize=12
+local dcBox=mk("TextBox",UDim2.new(1,-12,0,30),UDim2.new(0,6,0,32),Color3.fromRGB(9,14,26),DC_LINK,dcCard,15)dcBox.ClearTextOnFocus=false cr(dcBox,6)
+local dcCopy=mk("TextButton",UDim2.new(1,-12,0,34),UDim2.new(0,6,0,70),Color3.fromRGB(0,130,235),"คัดลอกลิงก์ดิสคอร์ด",dcCard,15)cr(dcCopy,6)
+local dcHint=mk("TextLabel",UDim2.new(1,-12,0,22),UDim2.new(0,6,0,108),Color3.fromRGB(15,24,44),"กดคัดลอก หรือแตะช่องด้านบนเพื่อก๊อปเอง",dcCard,15)dcHint.BackgroundTransparency=1 dcHint.TextXAlignment=Enum.TextXAlignment.Left dcHint.TextColor3=Color3.fromRGB(115,175,215)
+dcCopy.MouseButton1Click:Connect(function()
+	local fn=setclipboard or toclipboard or (syn and syn.write_clipboard)or(Clipboard and Clipboard.set)
+	if fn and pcall(fn,DC_LINK)then
+		dcCopy.Text="คัดลอกแล้ว!" showNote("คัดลอกลิงก์ดิสคอร์ดแล้ว")
+		task.delay(1.5,function()if dcCopy and dcCopy.Parent then dcCopy.Text="คัดลอกลิงก์ดิสคอร์ด"end end)
+	else
+		dcBox:CaptureFocus() dcCopy.Text="แตะช่องเพื่อก๊อป" showNote("ตัวรันไม่รองรับคลิปบอร์ดอัตโนมัติ")
+	end
+end)
+
+local function checkKey()
+	if kBox.Text==KEY_VALID then
+		unlocked=true kf:Destroy() openBtn.Visible=true mf.Visible=true
+		showNote("ปลดล็อก Black Hub สำเร็จ")
+	else
+		kErr.Text="คีย์ไม่ถูกต้อง"
+	end
+end
+kSub.MouseButton1Click:Connect(checkKey)
+kBox.FocusLost:Connect(function(enter)if enter then checkKey()end end)
+
+U.JumpRequest:Connect(function()if st.ij then local h=lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")if h then pcall(function()h:ChangeState(Enum.HumanoidStateType.Jumping)end)end end end)
+R.RenderStepped:Connect(function()
+	if not sg.Parent or not unlocked then return end
+	local c=lp.Character local h=c and c:FindFirstChildOfClass("Humanoid")local rt=c and c:FindFirstChild("HumanoidRootPart")
+	if h then if st.we then pcall(function()h.WalkSpeed=st.ws end)end if st.je then pcall(function()h.UseJumpPower=true h.JumpPower=st.jp end)end end
+	if st.fe and rt and bv and bg then
+		local cam=workspace.CurrentCamera
+		if cam then
+			pcall(function()
+				bg.CFrame=cam.CFrame
+				local d=Vector3.zero
+				if h and h.MoveDirection.Magnitude>0 then
+					local rel=rt.CFrame:VectorToObjectSpace(h.MoveDirection)
+					d=d+(cam.CFrame.LookVector*(-rel.Z))+(cam.CFrame.RightVector*rel.X)
+				end
+				if U:IsKeyDown(Enum.KeyCode.Space)then d=d+Vector3.new(0,1,0)end
+				if U:IsKeyDown(Enum.KeyCode.LeftControl)then d=d+Vector3.new(0,-1,0)end
+				if d.Magnitude>0 then d=d.Unit end
+				bv.Velocity=d*st.fs
+			end)
+		end
+	end
+	if st.esp then espUp()end
+end)
